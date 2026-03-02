@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalasin Telemed Dashboard 2569</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Sarabun', sans-serif; }
+        .gradient-bg { background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); }
+    </style>
+</head>
+<body class="bg-slate-50">
+
+    <!-- Header -->
+    <header class="gradient-bg text-white pb-20 pt-10 px-6 shadow-xl">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left">
+                <h1 class="text-3xl md:text-4xl font-bold mb-2">ผลงาน Telemedicine จังหวัดกาฬสินธุ์ 2569</h1>
+                <p class="opacity-80">รวบรวมโดย: พว.อังคณา ศรีจันทร์ (กลุ่มงานประกันสุขภาพ รพ.กาฬสินธุ์)</p>
+            </div>
+            <div class="mt-6 md:mt-0 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20">
+                <span class="block text-sm opacity-80 uppercase tracking-wider text-center">ยอดรวมงบประมาณสะสม</span>
+                <span class="text-3xl font-bold" id="totalBudgetDisplay">฿1,066,150</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 -mt-12">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                <div class="text-blue-600 font-bold text-sm uppercase mb-2">จำนวนการให้บริการ</div>
+                <div class="text-4xl font-black text-slate-800">20,666 <span class="text-lg font-normal text-slate-400">ครั้ง</span></div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                <div class="text-emerald-600 font-bold text-sm uppercase mb-2">จำนวนผู้ป่วยรายคน</div>
+                <div class="text-4xl font-black text-slate-800">15,314 <span class="text-lg font-normal text-slate-400">ราย</span></div>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
+                <div class="text-orange-600 font-bold text-sm uppercase mb-2">ค่าเฉลี่ยความถี่</div>
+                <div class="text-4xl font-black text-slate-800">1.35 <span class="text-lg font-normal text-slate-400">ครั้ง/คน</span></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+            <!-- Chart Section -->
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-slate-200">
+                <h3 class="text-xl font-bold mb-6 text-slate-800">5 อันดับหน่วยบริการผลงานสูงสุด (ครั้ง)</h3>
+                <canvas id="performanceChart" height="200"></canvas>
+            </div>
+
+            <!-- Spotlight -->
+            <div class="bg-slate-900 p-8 rounded-3xl shadow-xl text-white flex flex-col justify-center">
+                <div class="mb-4 inline-block bg-blue-600 px-3 py-1 rounded-full text-xs font-bold uppercase">หน่วยบริการยอดเยี่ยม</div>
+                <h2 class="text-3xl font-bold mb-2">รพร.กุฉินารายณ์</h2>
+                <p class="text-slate-400 mb-6">มีผลงานการให้บริการโดดเด่นที่สุดในจังหวัด ทั้งในแง่จำนวนผู้รับบริการและการเบิกจ่ายงบประมาณ</p>
+                <div class="grid grid-cols-2 gap-4 border-t border-white/10 pt-6">
+                    <div>
+                        <span class="block text-slate-500 text-xs">ยอดเบิกจ่าย</span>
+                        <span class="text-xl font-bold">556,600 บาท</span>
+                    </div>
+                    <div>
+                        <span class="block text-slate-500 text-xs">จำนวนครั้ง</span>
+                        <span class="text-xl font-bold">11,132 ครั้ง</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-8 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                <h3 class="text-xl font-bold text-slate-800">รายละเอียดรายหน่วยบริการ</h3>
+                <input type="text" id="searchInput" onkeyup="filterTable()" placeholder="ค้นหาชื่อโรงพยาบาล..." class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 w-full md:w-80 outline-none focus:ring-2 ring-blue-500">
+            </div>
+            <div class="overflow-x-auto">
+                <table id="hospitalTable" class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                            <th class="px-8 py-4">ชื่อหน่วยบริการ</th>
+                            <th class="px-8 py-4 text-right">ครั้ง</th>
+                            <th class="px-8 py-4 text-right">คน</th>
+                            <th class="px-8 py-4 text-right text-blue-600">เงินจ่าย (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        <!-- Data rows will be injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-20 py-10 text-center text-slate-400 border-t border-slate-200">
+        <p>© 2569 กลุ่มงานประกันสุขภาพ โรงพยาบาลกาฬสินธุ์</p>
+    </footer>
+
+    <script>
+        const hospitalData = [
+            { name: "รพร.กุฉินารายณ์", visits: 11132, patients: 6502, budget: 556600 },
+            { name: "รพ.คำม่วง", visits: 3419, patients: 3314, budget: 170950 },
+            { name: "รพ.ห้วยเม็ก", visits: 1756, patients: 1551, budget: 87800 },
+            { name: "รพ.ฆ้องชัย", visits: 983, patients: 983, budget: 49150 },
+            { name: "รพ.สามชัย", visits: 846, patients: 846, budget: 42300 },
+            { name: "รพ.นามน", visits: 626, patients: 529, budget: 31300 },
+            { name: "รพ.นาคู", visits: 602, patients: 376, budget: 30100 },
+            { name: "รพ.กาฬสินธุ์", visits: 591, patients: 466, budget: 29550 },
+            { name: "รพ.ห้วยผึ้ง", visits: 436, patients: 377, budget: 21800 },
+            { name: "รพ.สหัสขันธ์", visits: 254, patients: 236, budget: 12700 },
+            { name: "รพ.สมเด็จ", visits: 195, patients: 170, budget: 9750 },
+            { name: "รพ.หนองกุงศรี", visits: 162, patients: 145, budget: 8100 },
+            { name: "รพ.ท่าคันโท", visits: 134, patients: 125, budget: 6700 },
+            { name: "รพ.เขาวง", visits: 112, patients: 95, budget: 5600 },
+            { name: "รพ.กมลาไสย", visits: 104, patients: 88, budget: 5200 },
+            { name: "รพ.ดอนจาน", visits: 90, patients: 85, budget: 4500 },
+            { name: "รพ.ยางตลาด", visits: 9, patients: 9, budget: 450 }
+        ];
+
+        // Populate Table
+        const tableBody = document.querySelector('#hospitalTable tbody');
+        function renderTable(data) {
+            tableBody.innerHTML = '';
+            data.forEach(item => {
+                const row = `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-8 py-4 font-bold text-slate-700">${item.name}</td>
+                        <td class="px-8 py-4 text-right font-mono">${item.visits.toLocaleString()}</td>
+                        <td class="px-8 py-4 text-right font-mono">${item.patients.toLocaleString()}</td>
+                        <td class="px-8 py-4 text-right font-bold text-blue-700">${item.budget.toLocaleString()}</td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+            });
+        }
+        renderTable(hospitalData);
+
+        // Chart.js
+        const ctx = document.getElementById('performanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: hospitalData.slice(0, 5).map(i => i.name),
+                datasets: [{
+                    label: 'จำนวนการให้บริการ (ครั้ง)',
+                    data: hospitalData.slice(0, 5).map(i => i.visits),
+                    backgroundColor: '#3b82f6',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, grid: { display: false } } }
+            }
+        });
+
+        // Search Filter
+        function filterTable() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = hospitalData.filter(item => item.name.toLowerCase().includes(input));
+            renderTable(filtered);
+        }
+    </script>
+</body>
+</html>
